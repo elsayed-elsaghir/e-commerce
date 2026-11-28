@@ -1,0 +1,14 @@
+<div class="flex items-center gap-1 text-yellow-400">
+  @for (type of stars(); track $index) {
+    @if (type === 'full') {
+      <i class="fa-solid fa-star" aria-hidden="true"></i>
+    } @else if (type === 'half') {
+      <i class="fa-solid fa-star-half-stroke" aria-hidden="true"></i>
+    } @else {
+      <i class="fa-regular fa-star" aria-hidden="true"></i>
+    }
+  }
+  @if (showCount()) {
+    <span class="ms-1 text-sm text-gray-500"> {{ rating() }} ({{ count() }}) </span>
+  }
+</div>

@@ -1,0 +1,52 @@
+<article
+  class="group grid grid-rows-[auto_1fr] overflow-hidden rounded-xl border border-gray-200 bg-white p-4 transition hover:shadow-lg"
+>
+  <!-- image + actions -->
+  <div class="relative grid place-items-center">
+    <img [src]="product().imageCover" [alt]="product().title" class="h-60 w-full object-contain" />
+
+    <div class="absolute top-0 right-0 grid gap-2">
+      <button
+        type="button"
+        aria-label="Add to wishlist"
+        class="grid size-9 cursor-pointer place-items-center rounded-full border border-gray-200 bg-white text-secondary shadow-sm transition hover:text-danger"
+      >
+        <i class="fa-regular fa-heart" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        aria-label="Compare"
+        class="grid size-9 cursor-pointer place-items-center rounded-full border border-gray-200 bg-white text-secondary shadow-sm transition hover:text-primary"
+      >
+        <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+      </button>
+      <button
+        [routerLink]="['/shop', product()._id, product().slug]"
+        type="button"
+        aria-label="Quick view"
+        class="grid size-9 cursor-pointer place-items-center rounded-full border border-gray-200 bg-white text-secondary shadow-sm transition hover:text-primary"
+      >
+        <i class="fa-regular fa-eye" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- details -->
+  <div class="mt-4 grid content-end gap-1">
+    <span class="text-sm text-gray-500">{{ product().category.name }}</span>
+    <h3 class="line-clamp-1 text-lg font-medium text-secondary">{{ product().title }}</h3>
+
+    <app-rating-stars [rating]="product().ratingsAverage" [count]="product().ratingsQuantity" />
+
+    <div class="mt-3 grid grid-cols-[1fr_auto] items-center">
+      <span class="text-lg font-bold text-secondary"> {{ product().price | currency: 'GBP' }}</span>
+      <button
+        type="button"
+        aria-label="Add to cart"
+        class="grid size-11 cursor-pointer place-items-center rounded-full bg-primary text-white transition hover:bg-green-700"
+      >
+        <i class="fa-solid fa-plus text-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</article>
