@@ -13,4 +13,7 @@ export class ProductService {
   getSingleProduct(productId: string): Observable<any> {
     return this.httpClient.get(environment.baseUrl + `products/${productId}`);
   }
+  getAllCategories(): Observable<any> {
+    return this.httpClient.get(environment.baseUrl + `categories`);
+  }
 }

@@ -26,6 +26,7 @@
     "ngx-spinner": "^22.0.1",
     "ngx-toastr": "^20.0.5",
     "rxjs": "~7.8.0",
+    "swiper": "^14.5.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
