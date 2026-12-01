@@ -1,4 +1,10 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, viewChild, type ElementRef } from '@angular/core';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  signal,
+  viewChild,
+  type ElementRef,
+} from '@angular/core';
 
 @Component({
   imports: [],
@@ -8,11 +14,21 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, viewChild, type ElementRef } from '@
   templateUrl: './slider.component.html',
 })
 export class SliderComponent {
+  swiperReady = signal(false);
   swiperEl =
     viewChild<
       ElementRef<HTMLElement & { swiper?: { slidePrev: () => void; slideNext: () => void } }>
     >('swiperEl');
 
+  ngAfterViewInit(): void {
+    const el = this.swiperEl()?.nativeElement;
+    if (!el) return;
+
+    // If using manual init (`init="false"`), call `el.initialize?.()` first
+    requestAnimationFrame(() => {
+      this.swiperReady.set(true);
+    });
+  }
   prevSlide(): void {
     this.swiperEl()?.nativeElement?.swiper?.slidePrev();
   }
