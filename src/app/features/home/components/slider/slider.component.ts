@@ -1,6 +1,9 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
+  inject,
+  PLATFORM_ID,
   signal,
   viewChild,
   type ElementRef,
@@ -15,19 +18,23 @@ import {
 })
 export class SliderComponent {
   swiperReady = signal(false);
+  private readonly pLATFORM_ID = inject(PLATFORM_ID);
   swiperEl =
     viewChild<
       ElementRef<HTMLElement & { swiper?: { slidePrev: () => void; slideNext: () => void } }>
     >('swiperEl');
 
   ngAfterViewInit(): void {
-    const el = this.swiperEl()?.nativeElement;
-    if (!el) return;
+    if (isPlatformBrowser(this.pLATFORM_ID)) {
+      const el = this.swiperEl()?.nativeElement;
+      if (!el) return;
 
-    // If using manual init (`init="false"`), call `el.initialize?.()` first
-    requestAnimationFrame(() => {
-      this.swiperReady.set(true);
-    });
+      // If using manual init (`init="false"`), call `el.initialize?.()` first
+
+      requestAnimationFrame(() => {
+        this.swiperReady.set(true);
+      });
+    }
   }
   prevSlide(): void {
     this.swiperEl()?.nativeElement?.swiper?.slidePrev();

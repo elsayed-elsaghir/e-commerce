@@ -63,5 +63,4 @@ export class RegisterComponent {
       this.registerForm.markAllAsTouched();
     }
   }
-  removeFormData() {}
 }

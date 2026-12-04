@@ -1,4 +1,79 @@
 <nav class="sticky top-0 z-20 border-b border-gray-100 bg-white">
+  <!-- Top Utility Bar -->
+  <div class="border-b border-gray-100">
+    <div class="hidden container lg:block bg-white text-sm text-gray-600">
+      <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
+        <!-- Left: Shipping & Promo Highlights -->
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-truck text-primary" aria-hidden="true"></i>
+            <span>Free Shipping on Orders 500 EGP</span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-gift text-primary" aria-hidden="true"></i>
+            <span>New Arrivals Daily</span>
+          </div>
+        </div>
+
+        <!-- Right: Contact Info & Auth Links -->
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-5">
+            <a
+              href="tel:+18001234567"
+              class="flex items-center gap-1.5 hover:text-primary transition-colors"
+            >
+              <i class="fa-solid fa-phone text-gray-500" aria-hidden="true"></i>
+              <span>+1 (800) 123-4567</span>
+            </a>
+            <a
+              href="mailto:support@freshcart.com"
+              class="flex items-center gap-1.5 hover:text-primary transition-colors"
+            >
+              <i class="fa-regular fa-envelope text-gray-500" aria-hidden="true"></i>
+              <span>support&#64;freshcart.com</span>
+            </a>
+          </div>
+          <span class="h-3.5 w-px bg-gray-200" aria-hidden="true"></span>
+
+          @if (!isLoggedIn()) {
+            <div class="flex items-center gap-4">
+              <a
+                routerLink="/login"
+                class="flex items-center group gap-1.5 hover:text-primary transition-colors font-medium"
+              >
+                <i
+                  class="fa-regular fa-user group-hover:text-primary text-gray-600"
+                  aria-hidden="true"
+                ></i>
+                <span>Sign In</span>
+              </a>
+
+              <a
+                routerLink="/register"
+                class="flex items-center group gap-1.5 hover:text-primary transition-colors font-medium"
+              >
+                <i
+                  class="fa-solid fa-user-plus group-hover:text-primary text-gray-500"
+                  aria-hidden="true"
+                ></i>
+                <span>Sign Up</span>
+              </a>
+            </div>
+          } @else {
+            <button
+              type="button"
+              (click)="logout()"
+              class="flex items-center gap-1.5 text-gray-600 hover:text-red-700 transition-colors font-medium cursor-pointer"
+            >
+              <i class="fa-solid fa-right-from-bracket rtl:rotate-180" aria-hidden="true"></i>
+              <span>Sign Out</span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="container flex items-center gap-6 px-4 py-3 2xl:gap-8">
     <!-- Logo -->
     <a routerLink="/home" class="flex shrink-0 items-center gap-2" aria-label="FreshCart home">
@@ -179,13 +254,24 @@
         <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
       </a>
 
-      <a
-        routerLink="/login"
-        class="ms-4 cursor-pointer hidden items-center gap-2 rounded-full bg-primary px-8 py-3 text-lg font-semibold text-white hover:bg-green-700 xl:inline-flex"
-      >
-        <i class="fa-regular fa-user text-base" aria-hidden="true"></i>
-        Sign In
-      </a>
+      @if (isLoggedIn()) {
+        <button
+          type="button"
+          (click)="logout()"
+          class="ms-4 cursor-pointer hidden items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 font-semibold text-white shadow-sm transition-all duration-200 hover:bg-red-700 active:scale-95 xl:inline-flex"
+        >
+          <i class="fa-solid fa-right-from-bracket text-base rtl:rotate-180" aria-hidden="true"></i>
+          <span>Logout</span>
+        </button>
+      } @else {
+        <a
+          routerLink="/login"
+          class="ms-4 cursor-pointer hidden items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-semibold text-white transition-all duration-200 hover:bg-green-700 active:scale-95 xl:inline-flex"
+        >
+          <i class="fa-regular fa-user text-base" aria-hidden="true"></i>
+          <span>Sign In</span>
+        </a>
+      }
 
       <button
         type="button"
@@ -365,24 +451,39 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-3 py-5">
-      <a
-        routerLink="/login"
-        data-drawer-hide="mobile-drawer"
-        (click)="menuButton.focus()"
-        class="rounded-xl border-2 border-primary bg-primary py-3 text-center text-lg font-semibold text-white hover:bg-green-700"
-      >
-        Sign In
-      </a>
-      <a
-        routerLink="/register"
-        data-drawer-hide="mobile-drawer"
-        (click)="menuButton.focus()"
-        class="rounded-xl border-2 border-primary py-3 text-center text-lg font-semibold text-primary hover:bg-green-50"
-      >
-        Sign Up
-      </a>
-    </div>
+    @if (!isLoggedIn()) {
+      <div class="grid grid-cols-2 gap-3 py-5">
+        <a
+          routerLink="/login"
+          data-drawer-hide="mobile-drawer"
+          (click)="menuButton.focus()"
+          class="rounded-xl border-2 border-primary bg-primary py-3 text-center font-semibold text-white hover:bg-green-700"
+        >
+          Sign In
+        </a>
+        <a
+          routerLink="/register"
+          data-drawer-hide="mobile-drawer"
+          (click)="menuButton.focus()"
+          class="rounded-xl border-2 border-primary py-3 text-center font-semibold text-primary hover:bg-green-50"
+        >
+          Sign Up
+        </a>
+      </div>
+    } @else {
+      <div class="py-4">
+        <button
+          (click)="logout()"
+          class="flex cursor-pointer items-center gap-3 px-4 py-3 rounded-xl hover:bg-red-50 transition-colors w-full text-left"
+          routerLink="/login"
+          data-drawer-hide="mobile-drawer"
+          (click)="menuButton.focus()"
+        >
+          <i class="fa-solid fa-right-from-bracket text-red-600"></i>
+          <span class="font-medium text-red-600">Sign Out</span>
+        </button>
+      </div>
+    }
 
     <div class="mb-5 flex items-center gap-4 rounded-xl border border-green-100 bg-green-50 p-4">
       <span
