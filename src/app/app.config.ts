@@ -16,6 +16,7 @@ import { NgxSpinnerModule } from 'ngx-spinner';
 import { provideToastr } from 'ngx-toastr';
 import { loadingInterceptor } from './core/interceptors/loading-interceptor.js';
 import { errorInterceptor } from './core/interceptors/error-interceptor.js';
+import { headerInterceptor } from './core/interceptors/header-interceptor.js';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -27,7 +28,14 @@ export const appConfig: ApplicationConfig = {
     ),
     provideClientHydration(),
     importProvidersFrom(NgxSpinnerModule),
-    provideToastr(),
-    provideHttpClient(withInterceptors([loadingInterceptor, errorInterceptor])),
+    provideToastr({
+      timeOut: 3500,
+      positionClass: 'toast-top-right',
+      preventDuplicates: true,
+      progressBar: true,
+      closeButton: true,
+      newestOnTop: true,
+    }),
+    provideHttpClient(withInterceptors([headerInterceptor, loadingInterceptor, errorInterceptor])),
   ],
 };

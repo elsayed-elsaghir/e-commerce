@@ -61,19 +61,27 @@
               </a>
             </div>
           } @else {
-            <button
-              type="button"
-              (click)="logout()"
-              class="flex items-center gap-1.5 text-gray-600 hover:text-red-700 transition-colors font-medium cursor-pointer"
-            >
-              <i class="fa-solid fa-right-from-bracket rtl:rotate-180" aria-hidden="true"></i>
-              <span>Sign Out</span>
-            </button>
+            <div class="flex items-center gap-4">
+              <span class="flex items-center gap-1.5 text-sm font-medium text-gray-700">
+                <i class="fa-regular fa-user text-gray-500" aria-hidden="true"></i>
+                <span>{{ userName() }}</span>
+              </span>
+              <button
+                type="button"
+                (click)="logout()"
+                class="flex items-center gap-1.5 text-gray-600 hover:text-red-700 transition-colors font-medium cursor-pointer"
+              >
+                <i class="fa-solid fa-right-from-bracket rtl:rotate-180" aria-hidden="true"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
           }
         </div>
       </div>
     </div>
   </div>
+
+  <!-- Main Navbar -->
   <div class="container flex items-center gap-6 px-4 py-3 2xl:gap-8">
     <!-- Logo -->
     <a routerLink="/home" class="flex shrink-0 items-center gap-2" aria-label="FreshCart home">
@@ -109,6 +117,7 @@
         <a
           routerLink="/"
           routerLinkActive="text-primary"
+          [routerLinkActiveOptions]="{ exact: true }"
           ariaCurrentWhenActive="page"
           class="hover:text-primary"
           >Home</a
@@ -123,7 +132,7 @@
           >Shop</a
         >
       </li>
-      <li routerLinkActive="[&>button]:text-primary">
+      <li>
         <button
           id="categories-button"
           type="button"
@@ -149,7 +158,7 @@
             <li>
               <a
                 routerLink="/shop"
-                /* [queryParams]="{ category: 'Men\'s Fashion' }" */
+                [queryParams]="{ category: 'Men\'s Fashion' }"
                 class="block px-4 py-2 hover:bg-gray-50 hover:text-primary"
                 >Men's Fashion</a
               >
@@ -157,7 +166,7 @@
             <li>
               <a
                 routerLink="/shop"
-                /* [queryParams]="{ category: 'Women\'s Fashion' }" */
+                [queryParams]="{ category: 'Women\'s Fashion' }"
                 class="block px-4 py-2 hover:bg-gray-50 hover:text-primary"
                 >Women's Fashion</a
               >
@@ -165,7 +174,7 @@
             <li>
               <a
                 routerLink="/shop"
-                /* [queryParams]="{ category: 'Electronics' }" */
+                [queryParams]="{ category: 'Electronics' }"
                 class="block px-4 py-2 hover:bg-gray-50 hover:text-primary"
                 >Electronics</a
               >
@@ -173,7 +182,7 @@
             <li>
               <a
                 routerLink="/shop"
-                /* [queryParams]="{ category: 'Beauty & Health' }" */
+                [queryParams]="{ category: 'Beauty & Health' }"
                 class="block px-4 py-2 hover:bg-gray-50 hover:text-primary"
                 >Beauty &amp; Health</a
               >
@@ -181,7 +190,7 @@
             <li>
               <a
                 routerLink="/shop"
-                /* [queryParams]="{ category: 'SuperMarket' }" */
+                [queryParams]="{ category: 'SuperMarket' }"
                 class="block px-4 py-2 hover:bg-gray-50 hover:text-primary"
                 >SuperMarket</a
               >
@@ -249,20 +258,126 @@
         routerLink="/cart"
         routerLinkActive="text-primary"
         aria-label="Cart"
-        class="flex size-11 items-center justify-center rounded-full text-2xl text-gray-500 hover:bg-gray-100 hover:text-primary"
+        class="relative flex size-11 items-center justify-center rounded-full text-2xl text-gray-500 hover:bg-gray-100 hover:text-primary"
       >
         <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+        @if (cartCount() > 0) {
+          <span
+            class="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-white"
+          >
+            {{ cartCount() > 99 ? '99+' : cartCount() }}
+          </span>
+        }
       </a>
 
       @if (isLoggedIn()) {
-        <button
-          type="button"
-          (click)="logout()"
-          class="ms-4 cursor-pointer hidden items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 font-semibold text-white shadow-sm transition-all duration-200 hover:bg-red-700 active:scale-95 xl:inline-flex"
-        >
-          <i class="fa-solid fa-right-from-bracket text-base rtl:rotate-180" aria-hidden="true"></i>
-          <span>Logout</span>
-        </button>
+        <div class="relative ms-1 hidden xl:inline-flex">
+          <button
+            id="user-menu-button"
+            type="button"
+            data-dropdown-toggle="user-dropdown"
+            data-dropdown-placement="bottom-end"
+            aria-label="User menu"
+            class="flex size-11 cursor-pointer items-center justify-center rounded-full text-2xl text-gray-600 transition-colors hover:bg-gray-100 hover:text-primary"
+          >
+            <i class="fa-regular fa-circle-user" aria-hidden="true"></i>
+          </button>
+
+          <div
+            id="user-dropdown"
+            class="z-30 hidden w-64 rounded-xl border border-gray-100 bg-white py-2 shadow-xl"
+          >
+            <!-- User Header -->
+            <div class="flex items-center gap-3 border-b border-gray-100 px-4 py-3">
+              <div
+                class="flex size-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-lg text-primary"
+              >
+                <i class="fa-regular fa-circle-user" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-gray-900">
+                  {{ userName() }}
+                </p>
+                <p class="truncate text-xs text-gray-400">
+                  {{ userEmail() }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Menu Links -->
+            <ul class="py-1.5 text-sm text-gray-700" aria-labelledby="user-menu-button">
+              <li>
+                <a
+                  routerLink="/profile"
+                  class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
+                >
+                  <i
+                    class="fa-regular fa-user w-4 text-center text-gray-400"
+                    aria-hidden="true"
+                  ></i>
+                  <span>My Profile</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  routerLink="/orders"
+                  class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
+                >
+                  <i class="fa-solid fa-box w-4 text-center text-gray-400" aria-hidden="true"></i>
+                  <span>My Orders</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  routerLink="/wishlist"
+                  class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
+                >
+                  <i
+                    class="fa-regular fa-heart w-4 text-center text-gray-400"
+                    aria-hidden="true"
+                  ></i>
+                  <span>My Wishlist</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  routerLink="/addresses"
+                  class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
+                >
+                  <i
+                    class="fa-regular fa-address-book w-4 text-center text-gray-400"
+                    aria-hidden="true"
+                  ></i>
+                  <span>Addresses</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  routerLink="/settings"
+                  class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
+                >
+                  <i class="fa-solid fa-gear w-4 text-center text-gray-400" aria-hidden="true"></i>
+                  <span>Settings</span>
+                </a>
+              </li>
+            </ul>
+
+            <!-- Sign Out -->
+            <div class="border-t border-gray-100 pt-1">
+              <button
+                type="button"
+                (click)="logout()"
+                class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+              >
+                <i
+                  class="fa-solid fa-right-from-bracket w-4 text-center rtl:rotate-180"
+                  aria-hidden="true"
+                ></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
       } @else {
         <a
           routerLink="/login"
@@ -299,6 +414,8 @@
   <div class="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-5 py-4">
     <a
       routerLink="/home"
+      routerLinkActive="text-primary"
+      [routerLinkActiveOptions]="{ exact: true }"
       data-drawer-hide="mobile-drawer"
       (click)="menuButton.focus()"
       class="flex items-center gap-2"
@@ -342,8 +459,9 @@
     <ul class="space-y-1 border-b border-gray-100 py-4 text-lg text-secondary">
       <li>
         <a
-          routerLink="/home"
+          routerLink="/"
           routerLinkActive="bg-green-50 text-primary"
+          [routerLinkActiveOptions]="{ exact: true }"
           ariaCurrentWhenActive="page"
           data-drawer-hide="mobile-drawer"
           (click)="menuButton.focus()"
@@ -442,7 +560,7 @@
         </button>
         <button
           type="button"
-          aria-pressed="treu"
+          aria-pressed="false"
           lang="ar"
           class="cursor-pointer rounded-full px-4 py-1.5 font-semibold text-gray-600 hover:text-primary"
         >
@@ -471,21 +589,37 @@
         </a>
       </div>
     } @else {
-      <div class="py-4">
-        <button
-          (click)="logout()"
-          class="flex cursor-pointer items-center gap-3 px-4 py-3 rounded-xl hover:bg-red-50 transition-colors w-full text-left"
-          routerLink="/login"
+      <div class="space-y-1 border-b border-gray-100 py-4 text-lg text-secondary">
+        <a
+          routerLink="/profile"
           data-drawer-hide="mobile-drawer"
           (click)="menuButton.focus()"
+          class="flex items-center gap-4 rounded-lg px-4 py-2 transition-colors duration-200 hover:bg-gray-50 hover:text-primary"
         >
-          <i class="fa-solid fa-right-from-bracket text-red-600"></i>
-          <span class="font-medium text-red-600">Sign Out</span>
+          <span
+            class="flex size-10 items-center justify-center rounded-full bg-gray-100 text-gray-500"
+          >
+            <i class="fa-regular fa-user" aria-hidden="true"></i>
+          </span>
+          <span class="truncate font-medium">{{ userName() }}</span>
+        </a>
+        <button
+          type="button"
+          (click)="logout(); menuButton.focus()"
+          data-drawer-hide="mobile-drawer"
+          class="flex w-full cursor-pointer items-center gap-4 rounded-lg px-4 py-2 text-left text-red-600 transition-colors duration-200 hover:bg-red-50"
+        >
+          <span
+            class="flex size-10 items-center justify-center rounded-full bg-red-50 text-red-600"
+          >
+            <i class="fa-solid fa-right-from-bracket rtl:rotate-180" aria-hidden="true"></i>
+          </span>
+          <span class="font-medium">Sign Out</span>
         </button>
       </div>
     }
 
-    <div class="mb-5 flex items-center gap-4 rounded-xl border border-green-100 bg-green-50 p-4">
+    <div class="my-5 flex items-center gap-4 rounded-xl border border-green-100 bg-green-50 p-4">
       <span
         class="flex size-11 shrink-0 items-center justify-center rounded-full bg-green-100 text-lg text-primary"
       >

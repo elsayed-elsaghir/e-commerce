@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { register } from 'module';
+import { loggedGuard } from './core/guards/logged-guard.js';
 
 export const routes: Routes = [
   {
@@ -46,11 +47,13 @@ export const routes: Routes = [
   },
   {
     path: 'cart',
+    canActivate: [loggedGuard],
     loadComponent: () =>
       import('./features/cart/pages/cart/cart.component.js').then((m) => m.CartComponent),
   },
   {
     path: 'wishlist',
+    canActivate: [loggedGuard],
     loadComponent: () =>
       import('./features/wishlist/pages/wishlist/wishlist.component.js').then(
         (m) => m.WishlistComponent,

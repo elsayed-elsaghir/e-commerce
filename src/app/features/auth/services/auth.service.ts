@@ -10,7 +10,7 @@ export class AuthService {
   private readonly httpClient = inject(HttpClient);
   private readonly pLATFORM_ID = inject(PLATFORM_ID);
   private readonly router = inject(Router);
-  private readonly tokenKey = 'token';
+  tokenKey = 'token';
 
   isLoggedIn = signal<boolean>(this.hasToken());
 
@@ -32,6 +32,12 @@ export class AuthService {
       localStorage.setItem(this.tokenKey, token);
     }
     this.isLoggedIn.set(true);
+  }
+  getToken(): string | null {
+    if (isPlatformBrowser(this.pLATFORM_ID)) {
+      return localStorage.getItem(this.tokenKey);
+    }
+    return null;
   }
 
   signUp(data: object): Observable<any> {

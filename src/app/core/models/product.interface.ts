@@ -1,3 +1,10 @@
+export interface CartItem {
+  count: number;
+  _id: string;
+  product: Product;
+  price: number;
+}
+
 export interface Product {
   sold: number;
   images: string[];
