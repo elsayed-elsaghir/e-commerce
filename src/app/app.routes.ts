@@ -60,6 +60,20 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'checkout/:id',
+    canActivate: [loggedGuard],
+    loadComponent: () =>
+      import('./features/payment/pages/checkout/checkout.component.js').then(
+        (m) => m.CheckoutComponent,
+      ),
+  },
+  {
+    path: 'orders',
+    canActivate: [loggedGuard],
+    loadComponent: () =>
+      import('./features/my-orders/my-orders.component.js').then((m) => m.MyOrdersComponent),
+  },
+  {
     path: 'forgetPassword',
     loadComponent: () =>
       import('./features/auth/pages/forget-password/forget-password.component.js').then(

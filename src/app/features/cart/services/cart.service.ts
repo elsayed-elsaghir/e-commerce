@@ -36,6 +36,17 @@ export class CartService {
       .delete<any>(environment.baseUrl + `cart`)
       .pipe(tap((res) => this._cartCount.set(res.numOfCartItems ?? 0)));
   }
+  createCashOrder(cartId: string, data: object): Observable<any> {
+    return this.httpClient
+      .post<any>(environment.baseUrl + `orders/${cartId}`, data)
+      .pipe(tap((res) => this._cartCount.set(res.numOfCartItems ?? 0)));
+  }
+  createCheckOut(cartId: string, data: object): Observable<any> {
+    return this.httpClient.post<any>(
+      environment.baseUrl + `orders/checkout-session/${cartId}?url=http://localhost:4200`,
+      data,
+    );
+  }
 
   clearCount(): void {
     this._cartCount.set(0);

@@ -20,7 +20,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <!-- !---------------------- Left side  !---------------------- -->
         <div class="lg:col-span-8 flex flex-col gap-5">
-          @for (item of allProductCart(); track item._id) {
+          @for (item of cartItems().products; track item._id) {
             <!-- ?------------- item ?------------- -->
             <div
               class="flex flex-col sm:flex-row items-center gap-6 border border-gray-200 rounded-2xl p-5 bg-white shadow-sm"
@@ -123,7 +123,8 @@
 
           <div class="flex items-center justify-between pt-4 mt-2">
             <button
-              class="text-[#138D46] font-medium hover:underline flex items-center gap-2 focus:outline-hidden"
+              routerLink="/"
+              class="text-[#138D46] cursor-pointer font-medium flex items-center gap-2 focus:outline-hidden"
             >
               <i class="fa-solid fa-arrow-left-long"></i> Continue Shopping
             </button>
@@ -175,7 +176,7 @@
               <div class="flex justify-between items-end border-t border-gray-100 pt-5 mb-6">
                 <span class="font-bold text-gray-900 text-lg">Total</span>
                 <span class="font-black text-3xl text-gray-900">
-                  {{ totalCartPrice() | currency: 'GBP' }}
+                  {{ cartItems().totalCartPrice | currency: 'GBP' }}
                 </span>
               </div>
 
@@ -186,7 +187,8 @@
               </button> -->
 
               <button
-                class="w-full py-4 bg-[#138D46] text-white font-bold rounded-xl hover:bg-green-700 transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2 focus:outline-hidden hover:-translate-y-0.5 transform duration-200"
+                [routerLink]="['/checkout', cartItems()._id]"
+                class="w-full py-4 bg-[#138D46] cursor-pointer text-white font-bold rounded-xl hover:bg-green-700 transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2 focus:outline-hidden hover:-translate-y-0.5 transform duration-200"
               >
                 <i class="fa-solid fa-lock"></i> Secure Checkout
               </button>
@@ -206,7 +208,7 @@
 
           <div class="text-center mt-6 lg:hidden">
             <button
-              class="text-[#138D46] font-medium hover:underline flex items-center justify-center gap-2 mx-auto focus:outline-hidden"
+              class="text-[#138D46] cursor-pointer font-medium hover:underline flex items-center justify-center gap-2 mx-auto focus:outline-hidden"
             >
               <i class="fa-solid fa-arrow-left-long"></i> Continue Shopping
             </button>

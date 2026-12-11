@@ -1,8 +1,63 @@
-<section class="container mb-10 min-h-screen">
+<section #productSection class="container mt-8 mx-auto mb-10 min-h-screen scroll-mt-24 px-4">
   <app-title-section title="Featured" highlight="Products" />
-  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-    @for (product of allProducts(); track product._id) {
+
+  <div class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
+    @for (
+      product of allProducts()
+        | paginate: { id: 'foo', itemsPerPage: pageSize(), currentPage: p(), totalItems: total() };
+      track product._id
+    ) {
       <app-product-card [product]="product"></app-product-card>
     }
   </div>
+
+  @if (total() > pageSize()) {
+    <div class="mt-10 flex justify-center">
+      <pagination-template id="foo" (pageChange)="pageChanged($event)" #api="paginationApi">
+        <nav
+          aria-label="Pagination"
+          class="flex flex-wrap items-center justify-center gap-2 text-sm font-bold"
+        >
+          <button
+            type="button"
+            [disabled]="api.isFirstPage()"
+            (click)="api.previous()"
+            class="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-gray-200 bg-white px-4 text-gray-700 transition hover:border-[#16a34a] hover:bg-[#f0fdf4] hover:text-[#16a34a] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:bg-white disabled:hover:text-gray-700"
+          >
+            <i class="fa-solid fa-chevron-left text-xs rtl:rotate-180" aria-hidden="true"></i>
+            <span>Prev</span>
+          </button>
+
+          @for (page of api.pages; track page.value) {
+            @if (api.getCurrent() === page.value) {
+              <span
+                aria-current="page"
+                class="inline-flex h-10 min-w-10 items-center justify-center rounded-xl border-2 border-[#16a34a] bg-[#16a34a] px-3 text-white shadow-sm"
+              >
+                {{ page.label }}
+              </span>
+            } @else {
+              <button
+                type="button"
+                (click)="api.setCurrent(page.value)"
+                class="inline-flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-xl border-2 border-gray-200 bg-white px-3 text-gray-700 transition hover:border-[#16a34a] hover:bg-[#f0fdf4] hover:text-[#16a34a]"
+              >
+                {{ page.label }}
+              </button>
+            }
+          }
+
+          <button
+            type="button"
+            [disabled]="api.isLastPage()"
+            (click)="api.next()"
+            class="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-gray-200 bg-white px-4 text-gray-700 transition hover:border-[#16a34a] hover:bg-[#f0fdf4] hover:text-[#16a34a] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:bg-white disabled:hover:text-gray-700"
+          >
+            <span>Next</span>
+            <i class="fa-solid fa-chevron-right text-xs rtl:rotate-180" aria-hidden="true"></i>
+          </button>
+        </nav>
+      </pagination-template>
+    </div>
+  }
 </section>

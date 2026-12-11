@@ -1,0 +1,30 @@
+<header
+  class="w-full bg-linear-to-r from-[#16a34a] via-[#1eb958] to-[#22c55e] py-8 text-white shadow-sm"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-sm font-medium">
+      <a routerLink="/" class="text-white/80 cursor-pointer transition-colors hover:text-white">
+        Home
+      </a>
+      <span class="text-white/60" aria-hidden="true">/</span>
+      <span aria-current="page" class="font-semibold text-white"> {{ title() }} </span>
+    </nav>
+
+    <!-- Title & Subtitle -->
+    <div class="flex items-center gap-4">
+      <div
+        class="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-2xl text-white shadow-inner backdrop-blur-xs"
+      >
+        <i [class]="icon()" class="fa-solid" aria-hidden="true"></i>
+      </div>
+
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{{ title() }}</h1>
+        <p class="mt-0.5 text-sm font-medium text-white/85 sm:text-base">
+          {{ description() }}
+        </p>
+      </div>
+    </div>
+  </div>
+</header>

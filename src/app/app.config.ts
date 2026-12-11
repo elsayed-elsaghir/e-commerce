@@ -5,6 +5,7 @@ import {
 } from '@angular/core';
 import {
   provideRouter,
+  withComponentInputBinding,
   withHashLocation,
   withInMemoryScrolling,
   withViewTransitions,
@@ -25,6 +26,7 @@ export const appConfig: ApplicationConfig = {
       routes,
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
       withViewTransitions(),
+      withComponentInputBinding(),
     ),
     provideClientHydration(),
     importProvidersFrom(NgxSpinnerModule),
