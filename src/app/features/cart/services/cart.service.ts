@@ -1,11 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Service, signal } from '@angular/core';
+import { inject, PLATFORM_ID, Service, signal } from '@angular/core';
 import { tap, type Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment.development.js';
+import { isPlatformBrowser } from '@angular/common';
 
 @Service()
 export class CartService {
   private readonly httpClient = inject(HttpClient);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly _cartCount = signal<number>(0);
   readonly cartCount = this._cartCount.asReadonly();
 
@@ -41,9 +43,16 @@ export class CartService {
       .post<any>(environment.baseUrl + `orders/${cartId}`, data)
       .pipe(tap((res) => this._cartCount.set(res.numOfCartItems ?? 0)));
   }
+  private getAppUrl(): string {
+    if (isPlatformBrowser(this.platformId)) {
+      return window.location.origin;
+    }
+    return 'http://localhost:4200';
+  }
   createCheckOut(cartId: string, data: object): Observable<any> {
+    const url = encodeURIComponent(this.getAppUrl());
     return this.httpClient.post<any>(
-      environment.baseUrl + `orders/checkout-session/${cartId}?url=http://localhost:4200`,
+      environment.baseUrl + `orders/checkout-session/${cartId}?url=${url}`,
       data,
     );
   }
