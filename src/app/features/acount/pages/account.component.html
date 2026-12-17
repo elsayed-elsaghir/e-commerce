@@ -1,0 +1,637 @@
+<section class="min-h-screen bg-[#f9fafb] py-8">
+  <app-banner
+    title="My Account"
+    description="Manage your addresses and account settings"
+    icon="fa-user"
+  />
+  <div class="mx-auto max-w-7xl mt-8 px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <!-- Left Sidebar -->
+      <aside
+        aria-label="Account navigation"
+        class="rounded-2xl border border-gray-200/90 bg-white p-4 shadow-xs lg:col-span-3"
+      >
+        <h2 class="px-2 pb-3.5 text-base font-extrabold text-gray-900">My Account</h2>
+
+        <nav class="space-y-1.5">
+          <button
+            type="button"
+            (click)="selectTab('addresses')"
+            [class]="
+              activeTab() === 'addresses'
+                ? 'flex w-full cursor-pointer items-center justify-between rounded-xl bg-[#eefaf2] px-3 py-2.5 text-sm font-bold text-[#15803d] transition'
+                : 'flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50'
+            "
+          >
+            <span class="flex items-center gap-3">
+              <span
+                [class]="
+                  activeTab() === 'addresses'
+                    ? 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#16a34a] text-sm text-white shadow-2xs'
+                    : 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-sm text-gray-500'
+                "
+              >
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+              </span>
+              <span>My Addresses</span>
+            </span>
+            <i
+              class="fa-solid fa-chevron-right text-xs rtl:rotate-180"
+              [class]="activeTab() === 'addresses' ? 'text-[#16a34a]' : 'text-gray-400'"
+              aria-hidden="true"
+            ></i>
+          </button>
+
+          <button
+            type="button"
+            (click)="selectTab('settings')"
+            [class]="
+              activeTab() === 'settings'
+                ? 'flex w-full cursor-pointer items-center justify-between rounded-xl bg-[#eefaf2] px-3 py-2.5 text-sm font-bold text-[#15803d] transition'
+                : 'flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50'
+            "
+          >
+            <span class="flex items-center gap-3">
+              <span
+                [class]="
+                  activeTab() === 'settings'
+                    ? 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#16a34a] text-sm text-white shadow-2xs'
+                    : 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-sm text-gray-500'
+                "
+              >
+                <i class="fa-solid fa-gear" aria-hidden="true"></i>
+              </span>
+              <span>Settings</span>
+            </span>
+            <i
+              class="fa-solid fa-chevron-right text-xs rtl:rotate-180"
+              [class]="activeTab() === 'settings' ? 'text-[#16a34a]' : 'text-gray-400'"
+              aria-hidden="true"
+            ></i>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Right Main Content -->
+      <div class="lg:col-span-9">
+        @if (activeTab() === 'addresses') {
+          <!-- Section Header -->
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight text-gray-900">My Addresses</h1>
+              <p class="mt-0.5 text-sm font-medium text-gray-500">
+                Manage your saved delivery addresses
+              </p>
+            </div>
+
+            <button
+              type="button"
+              (click)="onAddAddress()"
+              class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#16a34a] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#15803d]"
+            >
+              <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+              <span>Add Address</span>
+            </button>
+          </div>
+
+          <!-- Address Cards Grid -->
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            @for (address of addresses(); track address._id) {
+              <div
+                class="flex items-start justify-between gap-4 rounded-2xl border border-gray-200/90 bg-white p-5 shadow-2xs transition hover:border-gray-300"
+              >
+                <div class="flex min-w-0 items-start gap-4">
+                  <div
+                    class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#e8f8ee] text-base text-[#16a34a]"
+                  >
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                  </div>
+
+                  <div class="min-w-0">
+                    <h3 class="text-base font-extrabold text-gray-900">
+                      {{ address.name }}
+                    </h3>
+                    <p class="mt-1 text-sm font-medium text-gray-500">
+                      {{ address.details }}
+                    </p>
+
+                    <div
+                      class="mt-3 flex flex-wrap items-center gap-4 text-xs font-medium text-gray-500 sm:text-sm"
+                    >
+                      <span class="inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-phone text-xs text-gray-400" aria-hidden="true"></i>
+                        <span>{{ address.phone }}</span>
+                      </span>
+                      <span class="inline-flex items-center gap-1.5">
+                        <i
+                          class="fa-regular fa-building text-xs text-gray-400"
+                          aria-hidden="true"
+                        ></i>
+                        <span>{{ address.city }}</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    (click)="onDeleteAddress(address._id)"
+                    [attr.aria-label]="'Delete ' + address.name"
+                    class="flex size-9 cursor-pointer items-center justify-center rounded-xl bg-gray-100 text-sm text-gray-600 transition hover:bg-red-50 hover:text-red-600"
+                  >
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-2xs">
+            <!-- Profile Information Section -->
+            <div class="p-6 sm:p-8">
+              <div class="mb-6 flex items-center gap-3.5">
+                <div
+                  class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#e8f8ee] text-lg text-[#16a34a]"
+                >
+                  <i class="fa-solid fa-user" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <h1 class="text-lg font-extrabold text-gray-900">Profile Information</h1>
+                  <p class="text-xs font-medium text-gray-500 sm:text-sm">
+                    Update your personal details
+                  </p>
+                </div>
+              </div>
+
+              <form [formGroup]="profileForm" (ngSubmit)="saveProfileChanges()" class="space-y-5">
+                @let ctrl = profileForm.controls;
+
+                <!-- Full Name -->
+                <div>
+                  <label
+                    for="profileName"
+                    class="mb-2 block text-xs font-bold text-gray-700 sm:text-sm"
+                  >
+                    Full Name
+                  </label>
+                  <input
+                    id="profileName"
+                    type="text"
+                    formControlName="name"
+                    placeholder="Enter your full name"
+                    [class]="
+                      ctrl.name.invalid && ctrl.name.touched
+                        ? 'border-red-300 bg-red-50/15 focus:border-red-400 focus:ring-red-200/40'
+                        : 'border-gray-200 bg-white focus:border-[#16a34a] focus:ring-[#16a34a]/20'
+                    "
+                    class="w-full rounded-xl border px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 transition focus:ring-2 focus:outline-none"
+                  />
+                  @if (ctrl.name.invalid && ctrl.name.touched) {
+                    <p class="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-600">
+                      <span aria-hidden="true">&bull;</span>
+                      @if (ctrl.name.hasError('required')) {
+                        <span>Full name is required</span>
+                      } @else if (ctrl.name.hasError('minlength')) {
+                        <span>Full name must be at least 2 characters</span>
+                      }
+                    </p>
+                  }
+                </div>
+
+                <!-- Email Address -->
+                <div>
+                  <label
+                    for="profileEmail"
+                    class="mb-2 block text-xs font-bold text-gray-700 sm:text-sm"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="profileEmail"
+                    type="email"
+                    formControlName="email"
+                    placeholder="Enter your email"
+                    [class]="
+                      ctrl.email.invalid && ctrl.email.touched
+                        ? 'border-red-300 bg-red-50/15 focus:border-red-400 focus:ring-red-200/40'
+                        : 'border-gray-200 bg-white focus:border-[#16a34a] focus:ring-[#16a34a]/20'
+                    "
+                    class="w-full rounded-xl border px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 transition focus:ring-2 focus:outline-none"
+                  />
+                  @if (ctrl.email.invalid && ctrl.email.touched) {
+                    <p class="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-600">
+                      <span aria-hidden="true">&bull;</span>
+                      @if (ctrl.email.hasError('required')) {
+                        <span>Email address is required</span>
+                      } @else if (ctrl.email.hasError('email')) {
+                        <span>Please enter a valid email address</span>
+                      }
+                    </p>
+                  }
+                </div>
+
+                <!-- Phone Number -->
+                <div>
+                  <label
+                    for="profilePhone"
+                    class="mb-2 block text-xs font-bold text-gray-700 sm:text-sm"
+                  >
+                    Phone Number
+                  </label>
+                  <input
+                    id="profilePhone"
+                    type="tel"
+                    maxlength="11"
+                    formControlName="phone"
+                    placeholder="01xxxxxxxxx"
+                    [class]="
+                      ctrl.phone.invalid && ctrl.phone.touched
+                        ? 'border-red-300 bg-red-50/15 focus:border-red-400 focus:ring-red-200/40'
+                        : 'border-gray-200 bg-white focus:border-[#16a34a] focus:ring-[#16a34a]/20'
+                    "
+                    class="w-full rounded-xl border px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 transition focus:ring-2 focus:outline-none"
+                  />
+                  @if (ctrl.phone.invalid && ctrl.phone.touched) {
+                    <p class="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-600">
+                      <span aria-hidden="true">&bull;</span>
+                      @if (ctrl.phone.hasError('required')) {
+                        <span>Phone number is required</span>
+                      } @else if (ctrl.phone.hasError('pattern')) {
+                        <span>Please enter a valid Egyptian phone number</span>
+                      }
+                    </p>
+                  }
+                </div>
+
+                <!-- Save Changes Button -->
+                <div class="pt-1">
+                  <button
+                    type="submit"
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#16a34a] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#15803d]"
+                  >
+                    <i class="fa-regular fa-floppy-disk text-sm" aria-hidden="true"></i>
+                    <span>Save Changes</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Account Information Footer (User ID removed) -->
+            <div class="border-t border-gray-100 bg-[#f9fafb]/60 px-6 py-5 sm:px-8">
+              <h2 class="mb-3.5 text-sm font-extrabold text-gray-900">Account Information</h2>
+
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-medium text-gray-500">Role</span>
+                <span
+                  class="rounded-md bg-[#e8f8ee] px-2.5 py-0.5 text-xs font-bold capitalize text-[#15803d]"
+                >
+                  {{ user()?.role }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Change Password Card -->
+          <div
+            class="mt-6 overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-2xs"
+          >
+            <div class="p-6 sm:p-8">
+              <div class="mb-6 flex items-center gap-3.5">
+                <div
+                  class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-lg text-[#d97706]"
+                >
+                  <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <h2 class="text-lg font-extrabold text-gray-900">Change Password</h2>
+                  <p class="text-xs font-medium text-gray-500 sm:text-sm">
+                    Update your account password
+                  </p>
+                </div>
+              </div>
+
+              <form
+                [formGroup]="passwordForm"
+                (ngSubmit)="onUpdateUserPassword()"
+                class="space-y-5"
+              >
+                @let pwCtrl = passwordForm.controls;
+
+                <!-- Current Password -->
+                <div>
+                  <label
+                    for="currentPassword"
+                    class="mb-2 block text-xs font-bold text-gray-700 sm:text-sm"
+                  >
+                    Current Password
+                  </label>
+                  <div class="relative">
+                    <input
+                      id="currentPassword"
+                      [type]="showCurrentPassword() ? 'text' : 'password'"
+                      formControlName="currentPassword"
+                      placeholder="Enter your current password"
+                      [class]="
+                        pwCtrl.currentPassword.invalid && pwCtrl.currentPassword.touched
+                          ? 'border-red-300 bg-red-50/15 focus:border-red-400 focus:ring-red-200/40'
+                          : 'border-gray-200 bg-white focus:border-[#d97706] focus:ring-[#d97706]/20'
+                      "
+                      class="w-full rounded-xl border py-3 ps-4 pe-11 text-sm text-gray-900 placeholder:text-gray-400 transition focus:ring-2 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      (click)="showCurrentPassword.update((v) => !v)"
+                      [attr.aria-label]="
+                        showCurrentPassword() ? 'Hide current password' : 'Show current password'
+                      "
+                      class="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-gray-400 hover:text-gray-600"
+                    >
+                      <i
+                        [class]="
+                          showCurrentPassword() ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'
+                        "
+                        aria-hidden="true"
+                      ></i>
+                    </button>
+                  </div>
+                  @if (pwCtrl.currentPassword.invalid && pwCtrl.currentPassword.touched) {
+                    <p class="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-600">
+                      <span aria-hidden="true">&bull;</span>
+                      <span>Current password is required</span>
+                    </p>
+                  }
+                </div>
+
+                <!-- New Password -->
+                <div>
+                  <label
+                    for="newPassword"
+                    class="mb-2 block text-xs font-bold text-gray-700 sm:text-sm"
+                  >
+                    New Password
+                  </label>
+                  <div class="relative">
+                    <input
+                      id="newPassword"
+                      [type]="showNewPassword() ? 'text' : 'password'"
+                      formControlName="password"
+                      placeholder="Enter your new password"
+                      [class]="
+                        pwCtrl.password.invalid && pwCtrl.password.touched
+                          ? 'border-red-300 bg-red-50/15 focus:border-red-400 focus:ring-red-200/40'
+                          : 'border-gray-200 bg-white focus:border-[#d97706] focus:ring-[#d97706]/20'
+                      "
+                      class="w-full rounded-xl border py-3 ps-4 pe-11 text-sm text-gray-900 placeholder:text-gray-400 transition focus:ring-2 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      (click)="showNewPassword.update((v) => !v)"
+                      [attr.aria-label]="
+                        showNewPassword() ? 'Hide new password' : 'Show new password'
+                      "
+                      class="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-gray-400 hover:text-gray-600"
+                    >
+                      <i
+                        [class]="
+                          showNewPassword() ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'
+                        "
+                        aria-hidden="true"
+                      ></i>
+                    </button>
+                  </div>
+                  @if (pwCtrl.password.invalid && pwCtrl.password.touched) {
+                    <p class="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-600">
+                      <span aria-hidden="true">&bull;</span>
+                      @if (pwCtrl.password.hasError('required')) {
+                        <span>New password is required</span>
+                      } @else if (pwCtrl.password.hasError('pattern')) {
+                        <span>
+                          Must be at least 8 characters with uppercase, lowercase, number, and
+                          symbol
+                        </span>
+                      }
+                    </p>
+                  } @else {
+                    <p class="mt-1.5 text-xs text-gray-400">
+                      At least 8 chars with uppercase, lowercase, number &amp; special character
+                    </p>
+                  }
+                </div>
+
+                <!-- Confirm New Password -->
+                <div>
+                  <label
+                    for="confirmNewPassword"
+                    class="mb-2 block text-xs font-bold text-gray-700 sm:text-sm"
+                  >
+                    Confirm New Password
+                  </label>
+                  <div class="relative">
+                    <input
+                      id="confirmNewPassword"
+                      [type]="showConfirmPassword() ? 'text' : 'password'"
+                      formControlName="rePassword"
+                      placeholder="Confirm your new password"
+                      [class]="
+                        (pwCtrl.rePassword.invalid || passwordForm.hasError('mismatch')) &&
+                        pwCtrl.rePassword.touched
+                          ? 'border-red-300 bg-red-50/15 focus:border-red-400 focus:ring-red-200/40'
+                          : 'border-gray-200 bg-white focus:border-[#d97706] focus:ring-[#d97706]/20'
+                      "
+                      class="w-full rounded-xl border py-3 ps-4 pe-11 text-sm text-gray-900 placeholder:text-gray-400 transition focus:ring-2 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      (click)="showConfirmPassword.update((v) => !v)"
+                      [attr.aria-label]="
+                        showConfirmPassword()
+                          ? 'Hide confirm new password'
+                          : 'Show confirm new password'
+                      "
+                      class="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-gray-400 hover:text-gray-600"
+                    >
+                      <i
+                        [class]="
+                          showConfirmPassword() ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'
+                        "
+                        aria-hidden="true"
+                      ></i>
+                    </button>
+                  </div>
+                  @if (pwCtrl.rePassword.touched) {
+                    @if (pwCtrl.rePassword.hasError('required')) {
+                      <p class="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-600">
+                        <span aria-hidden="true">&bull;</span>
+                        <span>Please confirm your new password</span>
+                      </p>
+                    } @else if (passwordForm.hasError('mismatch')) {
+                      <p class="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-600">
+                        <span aria-hidden="true">&bull;</span>
+                        <span>New password and confirmation do not match</span>
+                      </p>
+                    }
+                  }
+                </div>
+
+                <!-- Change Password Button -->
+                <div class="pt-1">
+                  <button
+                    type="submit"
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#d97706] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#b45309]"
+                  >
+                    <i class="fa-solid fa-lock text-xs" aria-hidden="true"></i>
+                    <span>Change Password</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  <!-- Add New Address Modal -->
+  @if (isAddModalOpen()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
+      (click)="closeAddModal()"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-address-modal-title"
+        class="w-full max-w-lg rounded-3xl border border-gray-100 bg-white p-6 shadow-2xl sm:p-7"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Modal Header -->
+        <div class="mb-5 flex items-center justify-between">
+          <h2
+            id="add-address-modal-title"
+            class="text-xl font-extrabold tracking-tight text-gray-900"
+          >
+            Add New Address
+          </h2>
+
+          <button
+            type="button"
+            (click)="closeAddModal()"
+            aria-label="Close modal"
+            class="flex size-9 cursor-pointer items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition hover:bg-gray-200 hover:text-gray-900"
+          >
+            <i class="fa-solid fa-xmark text-base" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Modal Form -->
+        <form [formGroup]="addAddressForm" (ngSubmit)="submitAddAddress()" class="space-y-4">
+          <!-- Address Name -->
+          <div>
+            <label
+              for="addressName"
+              class="mb-1.5 block text-xs font-bold text-gray-800 sm:text-sm"
+            >
+              Address Name
+            </label>
+            <input
+              id="addressName"
+              type="text"
+              formControlName="name"
+              placeholder="e.g. Home, Office"
+              class="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#16a34a] focus:outline-none focus:ring-2 focus:ring-[#16a34a]/20"
+            />
+            @if (addAddressForm.controls.name.touched && addAddressForm.controls.name.invalid) {
+              <p class="mt-1 text-xs font-medium text-red-600">Please enter an address name.</p>
+            }
+          </div>
+
+          <!-- Full Address -->
+          <div>
+            <label
+              for="fullAddress"
+              class="mb-1.5 block text-xs font-bold text-gray-800 sm:text-sm"
+            >
+              Full Address
+            </label>
+            <textarea
+              id="fullAddress"
+              rows="3"
+              formControlName="details"
+              placeholder="Street, building, apartment..."
+              class="w-full resize-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#16a34a] focus:outline-none focus:ring-2 focus:ring-[#16a34a]/20"
+            ></textarea>
+            @if (
+              addAddressForm.controls.details.touched && addAddressForm.controls.details.invalid
+            ) {
+              <p class="mt-1 text-xs font-medium text-red-600">
+                Please enter your full address details.
+              </p>
+            }
+          </div>
+
+          <!-- Phone Number & City -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                for="addressPhone"
+                class="mb-1.5 block text-xs font-bold text-gray-800 sm:text-sm"
+              >
+                Phone Number
+              </label>
+              <input
+                id="addressPhone"
+                type="tel"
+                formControlName="phone"
+                placeholder="01xxxxxxxxx"
+                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#16a34a] focus:outline-none focus:ring-2 focus:ring-[#16a34a]/20"
+              />
+              @if (addAddressForm.controls.phone.touched && addAddressForm.controls.phone.invalid) {
+                <p class="mt-1 text-xs font-medium text-red-600">
+                  Enter a valid Egyptian phone number.
+                </p>
+              }
+            </div>
+
+            <div>
+              <label
+                for="addressCity"
+                class="mb-1.5 block text-xs font-bold text-gray-800 sm:text-sm"
+              >
+                City
+              </label>
+              <input
+                id="addressCity"
+                type="text"
+                formControlName="city"
+                placeholder="Cairo"
+                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#16a34a] focus:outline-none focus:ring-2 focus:ring-[#16a34a]/20"
+              />
+              @if (addAddressForm.controls.city.touched && addAddressForm.controls.city.invalid) {
+                <p class="mt-1 text-xs font-medium text-red-600">Please enter a city.</p>
+              }
+            </div>
+          </div>
+
+          <!-- Footer Buttons -->
+          <div class="mt-6 grid grid-cols-2 gap-3 pt-2">
+            <button
+              type="button"
+              (click)="closeAddModal()"
+              class="inline-flex cursor-pointer items-center justify-center rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-bold text-gray-700 transition hover:bg-gray-200"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="inline-flex cursor-pointer items-center justify-center rounded-xl bg-[#16a34a] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#15803d]"
+            >
+              Add Address
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</section>

@@ -45,6 +45,96 @@
             </div>
 
             <div class="space-y-5 p-6">
+              @if (addresses().length > 0) {
+                <!-- Saved Addresses -->
+                <div class="space-y-3 border-b border-gray-100 pb-5">
+                  <div class="flex items-center gap-2 text-sm font-bold text-gray-900">
+                    <i class="fa-solid fa-bookmark text-xs text-[#16a34a]" aria-hidden="true"></i>
+                    <span>Saved Addresses</span>
+                  </div>
+                  <p class="text-xs text-gray-500">
+                    Select a saved address or enter a new one below
+                  </p>
+
+                  <div class="space-y-2.5 pt-1">
+                    @for (address of addresses(); track address._id) {
+                      @let isSelected = selectedAddressId() === address._id;
+
+                      <button
+                        type="button"
+                        (click)="selectAddress(address)"
+                        [attr.aria-pressed]="isSelected"
+                        [class]="
+                          isSelected
+                            ? 'border-[#16a34a] bg-[#f0fdf4]/70'
+                            : 'border-gray-200 bg-white hover:border-gray-300'
+                        "
+                        class="flex w-full cursor-pointer items-center gap-4 rounded-xl border p-4 text-start transition"
+                      >
+                        <span
+                          [class]="
+                            isSelected ? 'bg-[#16a34a] text-white' : 'bg-gray-100 text-gray-500'
+                          "
+                          class="flex size-9 shrink-0 items-center justify-center rounded-lg text-sm transition"
+                        >
+                          <i
+                            class="fa-solid"
+                            [class]="isSelected ? 'fa-check' : 'fa-location-dot'"
+                            aria-hidden="true"
+                          ></i>
+                        </span>
+
+                        <div class="min-w-0 flex-1">
+                          <p class="text-sm font-bold text-gray-900">{{ address.name }}</p>
+                          <p class="truncate text-xs text-gray-600">{{ address.details }}</p>
+                          <div
+                            class="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-gray-500"
+                          >
+                            <span class="inline-flex items-center gap-1.5">
+                              <i
+                                class="fa-solid fa-phone text-[11px] text-gray-400"
+                                aria-hidden="true"
+                              ></i>
+                              <span>{{ address.phone }}</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                              <i
+                                class="fa-regular fa-building text-[11px] text-gray-400"
+                                aria-hidden="true"
+                              ></i>
+                              <span>{{ address.city }}</span>
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    }
+
+                    <!-- Use a different address -->
+                    <button
+                      type="button"
+                      (click)="useDifferentAddress()"
+                      [attr.aria-pressed]="selectedAddressId() === 'custom'"
+                      [class]="
+                        selectedAddressId() === 'custom'
+                          ? 'border-[#16a34a] bg-[#f0fdf4]/60'
+                          : 'border-dashed border-green-300 bg-[#f0fdf4]/30 hover:border-[#16a34a]'
+                      "
+                      class="flex w-full cursor-pointer items-center gap-4 rounded-xl border p-3.5 text-start transition"
+                    >
+                      <span
+                        class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-sm text-gray-600"
+                      >
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-sm font-bold text-gray-900">Use a different address</p>
+                        <p class="text-xs text-gray-500">Enter a new shipping address manually</p>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              }
+
               <!-- Delivery Information Banner -->
               <div
                 class="flex items-start gap-3 rounded-xl border border-blue-100 bg-[#eff6ff] px-4 py-3.5"
@@ -57,7 +147,13 @@
                 <div class="text-xs leading-relaxed">
                   <p class="font-semibold text-[#1e40af]">Delivery Information</p>
                   <p class="text-[#3b82f6]">
-                    Please ensure your address is accurate for smooth delivery
+                    @if (selectedAddressId() && selectedAddressId() !== 'custom') {
+                      <span
+                        >Using your saved address. You can edit the details below if needed.</span
+                      >
+                    } @else {
+                      <span>Please ensure your address is accurate for smooth delivery</span>
+                    }
                   </p>
                 </div>
               </div>
@@ -333,12 +429,15 @@
                 <i class="fa-solid fa-bag-shopping text-sm" aria-hidden="true"></i>
                 <h2 class="text-base font-bold">Order Summary</h2>
               </div>
-              <p class="mt-0.5 text-xs text-green-100">1 item</p>
+              <p class="mt-0.5 text-xs text-green-100">
+                {{ cartItems().products?.length ?? 0 }}
+                {{ (cartItems().products?.length ?? 0) === 1 ? 'item' : 'items' }}
+              </p>
             </div>
 
             <div class="space-y-4 p-6">
               <!-- Product Row -->
-              <div class="flex flex-col gap-3 h-56 overflow-y-auto">
+              <div class="flex h-56 flex-col gap-3 overflow-y-auto">
                 @for (item of cartItems().products; track item._id) {
                   <div class="flex items-center justify-between gap-3 rounded-xl bg-gray-50/80 p-3">
                     <div class="flex min-w-0 items-center gap-3">
@@ -356,26 +455,27 @@
                         </p>
                       </div>
                     </div>
-                    <span class="shrink-0 text-sm font-bold text-gray-900">{{
-                      item.count * item.price
-                    }}</span>
+                    <span class="shrink-0 text-sm font-bold text-gray-900">
+                      {{ item.count * item.price }}
+                    </span>
                   </div>
                 }
               </div>
+
               <!-- Subtotal & Shipping -->
               <div class="space-y-2.5 border-t border-gray-100 pt-4 text-sm">
                 <div class="flex items-center justify-between text-gray-600">
                   <span>Subtotal</span>
-                  <span class="font-medium text-gray-800">{{
-                    cartItems().totalCartPrice | currency: 'GBP'
-                  }}</span>
+                  <span class="font-medium text-gray-800">
+                    {{ cartItems().totalCartPrice | currency: 'GBP' }}
+                  </span>
                 </div>
                 <div class="flex items-center justify-between text-gray-600">
                   <span class="inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-truck text-xs text-gray-400" aria-hidden="true"></i>
                     <span>Shipping</span>
                   </span>
-                  <span class="font-semibold text-primary">FREE</span>
+                  <span class="font-semibold text-[#16a34a]">FREE</span>
                 </div>
               </div>
 
@@ -383,9 +483,9 @@
               <div class="flex items-baseline justify-between border-t border-gray-100 pt-4">
                 <span class="text-base font-bold text-gray-900">Total</span>
                 <div class="text-right">
-                  <span class="text-2xl font-extrabold text-[#16a34a]">{{
-                    cartItems().totalCartPrice | currency: 'GBP'
-                  }}</span>
+                  <span class="text-2xl font-extrabold text-[#16a34a]">
+                    {{ cartItems().totalCartPrice | currency: 'GBP' }}
+                  </span>
                 </div>
               </div>
 

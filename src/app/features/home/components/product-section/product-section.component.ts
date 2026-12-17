@@ -13,6 +13,7 @@ import { ProductCardComponent } from '../../../../shared/ui/components/product-c
 import { TitleSectionComponent } from '../../../../shared/ui/components/title-section/title-section.component';
 import { ProductService } from '../../../../core/services/product.service.js';
 import type { Product } from '../../../../core/models/product.interface.js';
+import { WishlistService } from '../../../wishlist/services/wishlist.service.js';
 
 @Component({
   imports: [ProductCardComponent, TitleSectionComponent, NgxPaginationModule],
@@ -22,11 +23,13 @@ import type { Product } from '../../../../core/models/product.interface.js';
 })
 export class ProductSectionComponent implements OnInit {
   private readonly productService = inject(ProductService);
+  private readonly wishlistService = inject(WishlistService);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly productSection = viewChild<ElementRef<HTMLElement>>('productSection');
 
   allProducts = signal<Product[]>([]);
+
   pageSize = signal(0);
   p = signal(1);
   total = signal(0);

@@ -68,10 +68,21 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'account',
+    canActivate: [loggedGuard],
+    loadComponent: () =>
+      import('./features/acount/pages/account.component.js').then((m) => m.AccountComponent),
+  },
+  {
     path: 'orders',
     canActivate: [loggedGuard],
     loadComponent: () =>
-      import('./features/my-orders/my-orders.component.js').then((m) => m.MyOrdersComponent),
+      import('./features/payment/pages/orders/orders.component.js').then((m) => m.OrdersComponent),
+  },
+  {
+    path: 'allorders',
+    redirectTo: 'orders',
+    pathMatch: 'full',
   },
   {
     path: 'forgetPassword',

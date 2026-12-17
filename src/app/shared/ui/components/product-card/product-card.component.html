@@ -8,10 +8,23 @@
     <div class="absolute top-0 right-0 grid gap-2">
       <button
         type="button"
+        [disabled]="isSavingWishlist()"
+        (click)="
+          isInWishlist()
+            ? removeProductFromWishlist(product()._id)
+            : onAddProductToWishlist(product()._id)
+        "
         aria-label="Add to wishlist"
         class="grid size-9 cursor-pointer place-items-center rounded-full border border-gray-200 bg-white text-secondary shadow-sm transition hover:text-danger"
       >
-        <i class="fa-regular fa-heart" aria-hidden="true"></i>
+        @if (isSavingWishlist()) {
+          <i class="fa-solid fa-spinner fa-spin text-xs" aria-hidden="true"></i>
+        } @else {
+          <i
+            [class]="isInWishlist() ? 'fa-solid fa-heart text-red-500' : 'fa-regular fa-heart'"
+            aria-hidden="true"
+          ></i>
+        }
       </button>
       <button
         type="button"

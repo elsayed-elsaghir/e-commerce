@@ -250,9 +250,16 @@
         routerLink="/wishlist"
         routerLinkActive="text-primary"
         aria-label="Wishlist"
-        class="flex size-11 items-center justify-center rounded-full text-2xl text-gray-500 hover:bg-gray-100 hover:text-primary"
+        class="relative flex size-11 items-center justify-center rounded-full text-2xl text-gray-500 hover:bg-gray-100 hover:text-primary"
       >
         <i class="fa-regular fa-heart" aria-hidden="true"></i>
+        @if (wishlistCount()) {
+          <span
+            class="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-white"
+          >
+            {{ wishlistCount() > 99 ? '99+' : wishlistCount() }}
+          </span>
+        }
       </a>
       <a
         routerLink="/cart"
@@ -271,112 +278,124 @@
       </a>
 
       @if (isLoggedIn()) {
-        <div class="relative ms-1 hidden xl:inline-flex">
+        <div #userMenuWrapper class="relative ms-1 hidden xl:inline-flex">
           <button
             id="user-menu-button"
             type="button"
-            data-dropdown-toggle="user-dropdown"
-            data-dropdown-placement="bottom-end"
+            (click)="toggleUserMenu()"
+            [attr.aria-expanded]="isUserMenuOpen()"
             aria-label="User menu"
             class="flex size-11 cursor-pointer items-center justify-center rounded-full text-2xl text-gray-600 transition-colors hover:bg-gray-100 hover:text-primary"
           >
             <i class="fa-regular fa-circle-user" aria-hidden="true"></i>
           </button>
 
-          <div
-            id="user-dropdown"
-            class="z-30 hidden w-64 rounded-xl border border-gray-100 bg-white py-2 shadow-xl"
-          >
-            <!-- User Header -->
-            <div class="flex items-center gap-3 border-b border-gray-100 px-4 py-3">
-              <div
-                class="flex size-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-lg text-primary"
-              >
-                <i class="fa-regular fa-circle-user" aria-hidden="true"></i>
+          @if (isUserMenuOpen()) {
+            <div
+              id="user-dropdown"
+              class="absolute end-0 top-full z-30 mt-2 w-64 rounded-xl border border-gray-100 bg-white py-2 shadow-xl"
+            >
+              <!-- User Header -->
+              <div class="flex items-center gap-3 border-b border-gray-100 px-4 py-3">
+                <div
+                  class="flex size-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-lg text-primary"
+                >
+                  <i class="fa-regular fa-circle-user" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-semibold text-gray-900">
+                    {{ userName() }}
+                  </p>
+                  <p class="truncate text-xs text-gray-400">
+                    {{ userEmail() }}
+                  </p>
+                </div>
               </div>
-              <div class="min-w-0">
-                <p class="truncate text-sm font-semibold text-gray-900">
-                  {{ userName() }}
-                </p>
-                <p class="truncate text-xs text-gray-400">
-                  {{ userEmail() }}
-                </p>
+
+              <!-- Menu Links -->
+              <ul class="py-1.5 text-sm text-gray-700" aria-labelledby="user-menu-button">
+                <li>
+                  <a
+                    routerLink="/account"
+                    (click)="closeUserMenu()"
+                    class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
+                  >
+                    <i
+                      class="fa-regular fa-user w-4 text-center text-gray-400"
+                      aria-hidden="true"
+                    ></i>
+                    <span>My Profile</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    routerLink="/orders"
+                    (click)="closeUserMenu()"
+                    class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
+                  >
+                    <i class="fa-solid fa-box w-4 text-center text-gray-400" aria-hidden="true"></i>
+                    <span>My Orders</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    routerLink="/wishlist"
+                    (click)="closeUserMenu()"
+                    class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
+                  >
+                    <i
+                      class="fa-regular fa-heart w-4 text-center text-gray-400"
+                      aria-hidden="true"
+                    ></i>
+                    <span>My Wishlist</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    routerLink="/account"
+                    [queryParams]="{ tab: 'addresses' }"
+                    (click)="closeUserMenu()"
+                    class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
+                  >
+                    <i
+                      class="fa-regular fa-address-book w-4 text-center text-gray-400"
+                      aria-hidden="true"
+                    ></i>
+                    <span>Addresses</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    routerLink="/account"
+                    [queryParams]="{ tab: 'settings' }"
+                    (click)="closeUserMenu()"
+                    class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
+                  >
+                    <i
+                      class="fa-solid fa-gear w-4 text-center text-gray-400"
+                      aria-hidden="true"
+                    ></i>
+                    <span>Settings</span>
+                  </a>
+                </li>
+              </ul>
+
+              <!-- Sign Out -->
+              <div class="border-t border-gray-100 pt-1">
+                <button
+                  type="button"
+                  (click)="logout()"
+                  class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                >
+                  <i
+                    class="fa-solid fa-right-from-bracket w-4 text-center rtl:rotate-180"
+                    aria-hidden="true"
+                  ></i>
+                  <span>Sign Out</span>
+                </button>
               </div>
             </div>
-
-            <!-- Menu Links -->
-            <ul class="py-1.5 text-sm text-gray-700" aria-labelledby="user-menu-button">
-              <li>
-                <a
-                  routerLink="/profile"
-                  class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
-                >
-                  <i
-                    class="fa-regular fa-user w-4 text-center text-gray-400"
-                    aria-hidden="true"
-                  ></i>
-                  <span>My Profile</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  routerLink="/orders"
-                  class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
-                >
-                  <i class="fa-solid fa-box w-4 text-center text-gray-400" aria-hidden="true"></i>
-                  <span>My Orders</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  routerLink="/wishlist"
-                  class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
-                >
-                  <i
-                    class="fa-regular fa-heart w-4 text-center text-gray-400"
-                    aria-hidden="true"
-                  ></i>
-                  <span>My Wishlist</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  routerLink="/addresses"
-                  class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
-                >
-                  <i
-                    class="fa-regular fa-address-book w-4 text-center text-gray-400"
-                    aria-hidden="true"
-                  ></i>
-                  <span>Addresses</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  routerLink="/settings"
-                  class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 hover:text-primary"
-                >
-                  <i class="fa-solid fa-gear w-4 text-center text-gray-400" aria-hidden="true"></i>
-                  <span>Settings</span>
-                </a>
-              </li>
-            </ul>
-
-            <!-- Sign Out -->
-            <div class="border-t border-gray-100 pt-1">
-              <button
-                type="button"
-                (click)="logout()"
-                class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50"
-              >
-                <i
-                  class="fa-solid fa-right-from-bracket w-4 text-center rtl:rotate-180"
-                  aria-hidden="true"
-                ></i>
-                <span>Sign Out</span>
-              </button>
-            </div>
-          </div>
+          }
         </div>
       } @else {
         <a
@@ -417,7 +436,7 @@
       routerLinkActive="text-primary"
       [routerLinkActiveOptions]="{ exact: true }"
       data-drawer-hide="mobile-drawer"
-      (click)="menuButton.focus()"
+      (click)="closeMobileMenu()"
       class="flex items-center gap-2"
       aria-label="FreshCart home"
     >
@@ -427,7 +446,7 @@
     <button
       type="button"
       data-drawer-hide="mobile-drawer"
-      (click)="menuButton.focus()"
+      (click)="closeMobileMenu()"
       aria-controls="mobile-drawer"
       aria-label="Close menu"
       class="flex size-10 cursor-pointer items-center justify-center rounded-full bg-gray-200/70 text-xl text-gray-600 hover:bg-gray-200"
@@ -464,7 +483,7 @@
           [routerLinkActiveOptions]="{ exact: true }"
           ariaCurrentWhenActive="page"
           data-drawer-hide="mobile-drawer"
-          (click)="menuButton.focus()"
+          (click)="closeMobileMenu()"
           class="block rounded-lg px-4 py-3 hover:bg-gray-50 hover:text-primary"
         >
           Home
@@ -476,7 +495,7 @@
           routerLinkActive="bg-green-50 text-primary"
           ariaCurrentWhenActive="page"
           data-drawer-hide="mobile-drawer"
-          (click)="menuButton.focus()"
+          (click)="closeMobileMenu()"
           class="block rounded-lg px-4 py-3 hover:bg-gray-50 hover:text-primary"
         >
           Shop
@@ -488,7 +507,7 @@
           routerLinkActive="bg-green-50 text-primary"
           ariaCurrentWhenActive="page"
           data-drawer-hide="mobile-drawer"
-          (click)="menuButton.focus()"
+          (click)="closeMobileMenu()"
           class="block rounded-lg px-4 py-3 hover:bg-gray-50 hover:text-primary"
         >
           Categories
@@ -500,7 +519,7 @@
           routerLinkActive="bg-green-50 text-primary"
           ariaCurrentWhenActive="page"
           data-drawer-hide="mobile-drawer"
-          (click)="menuButton.focus()"
+          (click)="closeMobileMenu()"
           class="block rounded-lg px-4 py-3 hover:bg-gray-50 hover:text-primary"
         >
           Brands
@@ -513,7 +532,7 @@
         <a
           routerLink="/wishlist"
           data-drawer-hide="mobile-drawer"
-          (click)="menuButton.focus()"
+          (click)="closeMobileMenu()"
           class="flex items-center gap-4 rounded-lg px-4 py-2 hover:bg-gray-50"
         >
           <span
@@ -528,7 +547,7 @@
         <a
           routerLink="/cart"
           data-drawer-hide="mobile-drawer"
-          (click)="menuButton.focus()"
+          (click)="closeMobileMenu()"
           class="flex items-center gap-4 rounded-lg px-4 py-2 hover:bg-gray-50"
         >
           <span
@@ -574,7 +593,7 @@
         <a
           routerLink="/login"
           data-drawer-hide="mobile-drawer"
-          (click)="menuButton.focus()"
+          (click)="closeMobileMenu()"
           class="rounded-xl border-2 border-primary bg-primary py-3 text-center font-semibold text-white hover:bg-green-700"
         >
           Sign In
@@ -582,7 +601,7 @@
         <a
           routerLink="/register"
           data-drawer-hide="mobile-drawer"
-          (click)="menuButton.focus()"
+          (click)="closeMobileMenu()"
           class="rounded-xl border-2 border-primary py-3 text-center font-semibold text-primary hover:bg-green-50"
         >
           Sign Up
@@ -590,22 +609,112 @@
       </div>
     } @else {
       <div class="space-y-1 border-b border-gray-100 py-4 text-lg text-secondary">
-        <a
-          routerLink="/profile"
-          data-drawer-hide="mobile-drawer"
-          (click)="menuButton.focus()"
-          class="flex items-center gap-4 rounded-lg px-4 py-2 transition-colors duration-200 hover:bg-gray-50 hover:text-primary"
-        >
-          <span
-            class="flex size-10 items-center justify-center rounded-full bg-gray-100 text-gray-500"
-          >
-            <i class="fa-regular fa-user" aria-hidden="true"></i>
-          </span>
-          <span class="truncate font-medium">{{ userName() }}</span>
-        </a>
+        <!-- Nested User Dropdown Trigger -->
         <button
           type="button"
-          (click)="logout(); menuButton.focus()"
+          (click)="toggleMobileUserMenu()"
+          [attr.aria-expanded]="isMobileUserMenuOpen()"
+          aria-controls="mobile-user-submenu"
+          class="flex w-full cursor-pointer items-center justify-between rounded-lg px-4 py-2.5 transition-colors duration-200 hover:bg-gray-50 hover:text-primary"
+        >
+          <span class="flex min-w-0 items-center gap-3">
+            <span
+              class="flex size-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-primary"
+            >
+              <i class="fa-regular fa-circle-user" aria-hidden="true"></i>
+            </span>
+            <span class="min-w-0 text-left">
+              <span class="block truncate text-base font-semibold text-gray-900">
+                {{ userName() }}
+              </span>
+              @if (userEmail()) {
+                <span class="block truncate text-xs text-gray-400">
+                  {{ userEmail() }}
+                </span>
+              }
+            </span>
+          </span>
+
+          <i
+            class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200"
+            [class.rotate-180]="isMobileUserMenuOpen()"
+            aria-hidden="true"
+          ></i>
+        </button>
+
+        <!-- Nested User Menu Links -->
+        @if (isMobileUserMenuOpen()) {
+          <ul
+            id="mobile-user-submenu"
+            class="ms-6 space-y-1 border-s-2 border-gray-100 ps-3 pt-1 pb-2 text-base text-gray-700"
+          >
+            <li>
+              <a
+                routerLink="/account"
+                data-drawer-hide="mobile-drawer"
+                (click)="closeMobileMenu()"
+                class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-gray-50 hover:text-primary"
+              >
+                <i class="fa-regular fa-user w-4 text-center text-gray-400" aria-hidden="true"></i>
+                <span>My Profile</span>
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/orders"
+                data-drawer-hide="mobile-drawer"
+                (click)="closeMobileMenu()"
+                class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-gray-50 hover:text-primary"
+              >
+                <i class="fa-solid fa-box w-4 text-center text-gray-400" aria-hidden="true"></i>
+                <span>My Orders</span>
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/wishlist"
+                data-drawer-hide="mobile-drawer"
+                (click)="closeMobileMenu()"
+                class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-gray-50 hover:text-primary"
+              >
+                <i class="fa-regular fa-heart w-4 text-center text-gray-400" aria-hidden="true"></i>
+                <span>My Wishlist</span>
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/account"
+                [queryParams]="{ tab: 'addresses' }"
+                data-drawer-hide="mobile-drawer"
+                (click)="closeMobileMenu()"
+                class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-gray-50 hover:text-primary"
+              >
+                <i
+                  class="fa-regular fa-address-book w-4 text-center text-gray-400"
+                  aria-hidden="true"
+                ></i>
+                <span>Addresses</span>
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/account"
+                [queryParams]="{ tab: 'settings' }"
+                data-drawer-hide="mobile-drawer"
+                (click)="closeMobileMenu()"
+                class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-gray-50 hover:text-primary"
+              >
+                <i class="fa-solid fa-gear w-4 text-center text-gray-400" aria-hidden="true"></i>
+                <span>Settings</span>
+              </a>
+            </li>
+          </ul>
+        }
+
+        <!-- Sign Out -->
+        <button
+          type="button"
+          (click)="logout(); closeMobileMenu()"
           data-drawer-hide="mobile-drawer"
           class="flex w-full cursor-pointer items-center gap-4 rounded-lg px-4 py-2 text-left text-red-600 transition-colors duration-200 hover:bg-red-50"
         >

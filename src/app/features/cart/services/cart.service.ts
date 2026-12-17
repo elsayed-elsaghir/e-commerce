@@ -44,19 +44,25 @@ export class CartService {
       .pipe(tap((res) => this._cartCount.set(res.numOfCartItems ?? 0)));
   }
   private getAppUrl(): string {
-    if (isPlatformBrowser(this.platformId)) {
-      return window.location.origin;
-    }
-    return 'http://localhost:4200';
+    const baseUrl = isPlatformBrowser(this.platformId)
+      ? window.location.origin
+      : 'http://localhost:4200';
+
+    return `${baseUrl}`;
   }
+
   createCheckOut(cartId: string, data: object): Observable<any> {
-    const url = encodeURIComponent(this.getAppUrl());
+    const url = this.getAppUrl();
+
     return this.httpClient.post<any>(
       environment.baseUrl + `orders/checkout-session/${cartId}?url=${url}`,
       data,
     );
   }
 
+  getUserOrders(userId: string): Observable<any> {
+    return this.httpClient.get(environment.baseUrl + `orders/user/${userId}`);
+  }
   clearCount(): void {
     this._cartCount.set(0);
   }

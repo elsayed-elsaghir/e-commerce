@@ -1,1 +1,284 @@
-<p>orders works!</p>
+<section class="min-h-screen bg-white py-8">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-sm font-medium">
+      <a routerLink="/" class="cursor-pointer text-gray-400 transition-colors hover:text-[#16a34a]">
+        Home
+      </a>
+      <span class="text-gray-300" aria-hidden="true">/</span>
+      <span aria-current="page" class="font-semibold text-gray-900">My Orders</span>
+    </nav>
+
+    <!-- Top Page Header -->
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div
+          class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#16a34a] text-xl text-white shadow-sm"
+        >
+          <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
+            My Orders
+          </h1>
+          <p class="mt-0.5 text-sm font-medium text-gray-500">
+            Track and manage your {{ allUserOrder().length }} orders
+          </p>
+        </div>
+      </div>
+
+      <a
+        routerLink="/"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-[#16a34a] transition-colors hover:text-[#15803d]"
+      >
+        <i class="fa-solid fa-bag-shopping text-sm" aria-hidden="true"></i>
+        <span>Continue Shopping</span>
+      </a>
+    </div>
+
+    <!-- Orders List -->
+    <div class="space-y-6">
+      @for (order of allUserOrder(); track order._id) {
+        @let expanded = isExpanded(order._id);
+        @let extraItemsCount = (order.cartItems?.length ?? 0) - 1;
+
+        <div class="overflow-hidden rounded-2xl border border-green-200 bg-white shadow-xs">
+          <!-- Card Top Section -->
+          <div class="p-5 sm:p-6">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-stretch">
+              <!-- Left: Thumbnail + Order Meta -->
+              <div class="flex items-start gap-4 sm:gap-5">
+                <div class="relative shrink-0">
+                  <div
+                    class="flex size-24 items-center justify-center overflow-hidden rounded-2xl border border-gray-200/80 bg-white p-2 sm:size-28"
+                  >
+                    <img
+                      [src]="order.cartItems?.[0]?.product?.imageCover"
+                      [alt]="order.cartItems?.[0]?.product?.title || 'Order item'"
+                      class="h-full w-full object-contain"
+                    />
+                  </div>
+
+                  @if (extraItemsCount > 0) {
+                    <span
+                      class="absolute -top-2 -end-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#111827] px-1.5 text-xs font-bold text-white shadow-xs"
+                    >
+                      +{{ extraItemsCount }}
+                    </span>
+                  }
+                </div>
+
+                <div class="flex flex-col justify-between py-0.5">
+                  <!-- Amber Processing Pill -->
+                  @if (order.isPaid && !order.isDelivered) {
+                    <div>
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-600"
+                      >
+                        <i class="fa-solid fa-truck text-xs text-blue-600"></i>
+                        <span>On the way</span>
+                      </span>
+                    </div>
+                  } @else {
+                    <div>
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-[#fef3c7] px-3 py-1 text-xs font-bold text-[#b45309]"
+                      >
+                        <i class="fa-solid fa-clock text-xs text-[#d97706]" aria-hidden="true"></i>
+                        <span>{{ order.isDelivered ? 'Delivered' : 'Processing' }}</span>
+                      </span>
+                    </div>
+                  }
+
+                  <!-- Order ID -->
+                  <p class="mt-2 text-lg font-extrabold tracking-tight text-gray-900 sm:text-xl">
+                    <span class="font-semibold text-gray-400">#</span>
+                    {{ order.id ?? order._id?.slice(0, 10) }}
+                  </p>
+
+                  <!-- Metadata Row with Dot Separators -->
+                  <div
+                    class="mt-1.5 flex flex-wrap items-center gap-2.5 text-xs font-medium text-gray-500 sm:text-sm"
+                  >
+                    <span class="inline-flex items-center gap-1.5">
+                      <i class="fa-regular fa-calendar text-gray-400" aria-hidden="true"></i>
+                      <span>{{ order.updatedAt | date: 'mediumDate' }}</span>
+                    </span>
+                    <span class="text-gray-300" aria-hidden="true">&bull;</span>
+                    <span class="inline-flex items-center gap-1.5">
+                      <i class="fa-solid fa-box text-gray-400" aria-hidden="true"></i>
+                      <span>
+                        {{ order.cartItems?.length ?? 0 }}
+                        {{ (order.cartItems?.length ?? 0) === 1 ? 'item' : 'items' }}
+                      </span>
+                    </span>
+                    @if (order.shippingAddress?.city) {
+                      <span class="text-gray-300" aria-hidden="true">&bull;</span>
+                      <span class="inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-location-dot text-gray-400" aria-hidden="true"></i>
+                        <span>{{ order.shippingAddress.city }}</span>
+                      </span>
+                    }
+                  </div>
+
+                  <!-- Price -->
+                  <p class="mt-2.5 text-xl font-extrabold text-gray-900 sm:text-2xl">
+                    {{ order.totalOrderPrice | currency: 'GBP' }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Right: Payment Badge & Hide/Show Toggle -->
+              <div
+                class="flex items-center justify-between gap-3 sm:flex-col sm:items-end sm:justify-between"
+              >
+                <span
+                  [title]="order.paymentMethodType"
+                  class="flex size-10 items-center justify-center rounded-xl bg-gray-100 text-gray-600"
+                >
+                  <i
+                    class="fa-solid text-sm"
+                    [class]="
+                      order.paymentMethodType === 'card'
+                        ? 'fa-credit-card text-purple-600'
+                        : 'fa-money-bill'
+                    "
+                    aria-hidden="true"
+                  ></i>
+                </span>
+
+                <button
+                  type="button"
+                  (click)="toggleDetails(order._id)"
+                  [attr.aria-expanded]="expanded"
+                  class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#16a34a] px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-[#15803d]"
+                >
+                  <span>{{ expanded ? 'Hide' : 'Show' }}</span>
+                  <i
+                    class="fa-solid text-xs transition-transform"
+                    [class]="expanded ? 'fa-chevron-up' : 'fa-chevron-down'"
+                    aria-hidden="true"
+                  ></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible Body -->
+          @if (expanded) {
+            <div class="space-y-5 border-t border-gray-100 bg-[#fcfdfd] p-5 sm:p-6">
+              <!-- Order Items -->
+              <div>
+                <div class="mb-3 flex items-center gap-2.5">
+                  <span
+                    class="flex size-7 items-center justify-center rounded-lg bg-[#dcfce7] text-xs text-[#16a34a]"
+                  >
+                    <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+                  </span>
+                  <h2 class="text-sm font-bold text-gray-900">Order Items</h2>
+                </div>
+
+                <div class="space-y-3">
+                  @for (item of order.cartItems; track item._id) {
+                    <div
+                      class="flex items-center justify-between gap-4 rounded-xl border border-gray-200/80 bg-white p-3.5 sm:p-4"
+                    >
+                      <div class="flex min-w-0 items-center gap-4">
+                        <div
+                          class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-50 p-1.5"
+                        >
+                          <img
+                            [src]="item.product.imageCover"
+                            [alt]="item.product.title"
+                            class="h-full w-full object-contain"
+                          />
+                        </div>
+                        <div class="min-w-0">
+                          <p class="truncate text-sm font-bold text-gray-900 sm:text-base">
+                            {{ item.product.title }}
+                          </p>
+                          <p class="mt-0.5 text-xs font-medium text-gray-500 sm:text-sm">
+                            {{ item.count }} &times; {{ item.price }} EGP
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="shrink-0 text-right leading-tight">
+                        <p class="text-base font-extrabold text-gray-900">
+                          {{ item.count * item.price }}
+                        </p>
+                        <p class="text-[11px] font-semibold uppercase text-gray-400">EGP</p>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Bottom Two-Column Grid -->
+              <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <!-- Delivery Address -->
+                <div class="rounded-xl border border-gray-200/80 bg-white p-4 sm:p-5">
+                  <div class="mb-3 flex items-center gap-2.5">
+                    <span
+                      class="flex size-7 items-center justify-center rounded-lg bg-blue-100 text-xs text-blue-600"
+                    >
+                      <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    </span>
+                    <h3 class="text-sm font-bold text-gray-900">Delivery Address</h3>
+                  </div>
+
+                  <div class="space-y-1 text-sm">
+                    <p class="font-bold text-gray-900">{{ order.shippingAddress?.city }}</p>
+                    <p class="break-all text-xs font-medium text-gray-500 sm:text-sm">
+                      {{ order.shippingAddress?.details }}
+                    </p>
+                    <p
+                      class="flex items-center gap-2 pt-1 text-xs font-medium text-gray-600 sm:text-sm"
+                    >
+                      <i class="fa-solid fa-phone text-xs text-gray-400" aria-hidden="true"></i>
+                      <span>{{ order.shippingAddress?.phone }}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="rounded-xl border border-amber-200 bg-[#fefce8] p-4 sm:p-5">
+                  <div class="mb-3.5 flex items-center gap-2.5">
+                    <span
+                      class="flex size-7 items-center justify-center rounded-lg bg-[#f59e0b] text-xs text-white"
+                    >
+                      <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                    </span>
+                    <h3 class="text-sm font-bold text-gray-900">Order Summary</h3>
+                  </div>
+
+                  <div class="space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between font-medium text-gray-600">
+                      <span>Subtotal</span>
+                      <span class="font-semibold text-gray-800">
+                        {{ order.totalOrderPrice - (order.shippingPrice ?? 0) }} EGP
+                      </span>
+                    </div>
+                    <div class="flex items-center justify-between font-medium text-gray-600">
+                      <span>Shipping</span>
+                      <span class="font-semibold text-gray-800">
+                        {{ order.shippingPrice ? order.shippingPrice + ' EGP' : 'Free' }}
+                      </span>
+                    </div>
+
+                    <div
+                      class="mt-3 flex items-center justify-between border-t border-amber-200 pt-3 text-sm font-extrabold text-gray-900 sm:text-base"
+                    >
+                      <span>Total</span>
+                      <span>{{ order.totalOrderPrice }} EGP</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

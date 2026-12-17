@@ -3,22 +3,20 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
+  HostListener,
   inject,
   PLATFORM_ID,
   signal,
-  type OnDestroy,
+  viewChild,
   type OnInit,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { Dropdown, initFlowbite } from 'flowbite';
+import { initFlowbite } from 'flowbite';
 import { FlowbiteService } from '../../core/services/flowbite.service.js';
 import { AuthService } from '../../features/auth/services/auth.service.js';
 import { CartService } from '../../features/cart/services/cart.service.js';
-
-export interface NavUser {
-  name?: string;
-  email?: string;
-}
+import { WishlistService } from '../../features/wishlist/services/wishlist.service.js';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -26,24 +24,27 @@ export interface NavUser {
   styleUrl: './navbar.component.css',
   templateUrl: './navbar.component.html',
 })
-export class NavbarComponent implements OnInit, OnDestroy {
+export class NavbarComponent implements OnInit {
   private readonly flowbiteService = inject(FlowbiteService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly authService = inject(AuthService);
   private readonly cartService = inject(CartService);
+  private readonly wishlistService = inject(WishlistService);
 
-  isLoggedIn = this.authService.isLoggedIn;
-  cartCount = this.cartService.cartCount;
-  private readonly rawUser = signal<NavUser | null>(null);
-  private userDropdown: Dropdown | null = null;
+  readonly isLoggedIn = this.authService.isLoggedIn;
+  readonly cartCount = this.cartService.cartCount;
+  readonly userName = computed(() => this.authService.user()?.name || 'User');
+  readonly userEmail = computed(() => this.authService.user()?.email || '');
+  wishlistCount = computed(() => this.wishlistService.wishlistIds().size);
 
-  userName = computed(() => this.rawUser()?.name || 'User');
-  userEmail = computed(() => this.rawUser()?.email || '');
+  readonly isUserMenuOpen = signal(false);
+  readonly isMobileUserMenuOpen = signal(false);
+  private readonly userMenuWrapper = viewChild<ElementRef<HTMLElement>>('userMenuWrapper');
+  private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
 
   constructor() {
     effect(() => {
       const loggedIn = this.isLoggedIn();
-      this.loadUserFromStorage();
 
       if (!isPlatformBrowser(this.platformId)) {
         return;
@@ -53,10 +54,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
         this.cartService.getLoggedUserCart().subscribe({
           error: () => this.cartService.clearCount(),
         });
-        queueMicrotask(() => this.initUserDropdown());
+        this.wishlistService.getUserWishlist().subscribe({});
       } else {
         this.cartService.clearCount();
-        this.destroyUserDropdown();
+        this.isUserMenuOpen.set(false);
+        this.isMobileUserMenuOpen.set(false);
       }
     });
   }
@@ -64,64 +66,54 @@ export class NavbarComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.flowbiteService.loadFlowbite(() => {
       initFlowbite();
-      if (this.isLoggedIn()) {
-        this.initUserDropdown();
-      }
     });
   }
 
-  ngOnDestroy(): void {
-    this.destroyUserDropdown();
+  toggleUserMenu(): void {
+    this.isUserMenuOpen.update((open) => !open);
   }
 
-  private initUserDropdown(): void {
+  closeUserMenu(): void {
+    this.isUserMenuOpen.set(false);
+  }
+
+  toggleMobileUserMenu(): void {
+    this.isMobileUserMenuOpen.update((open) => !open);
+  }
+
+  closeMobileMenu(): void {
+    this.isMobileUserMenuOpen.set(false);
+
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
 
-    const triggerEl = document.getElementById('user-menu-button');
-    const targetEl = document.getElementById('user-dropdown');
+    document.querySelectorAll('[drawer-backdrop]').forEach((el) => el.remove());
 
-    if (triggerEl && targetEl) {
-      this.destroyUserDropdown();
-      this.userDropdown = new Dropdown(targetEl, triggerEl, {
-        placement: 'bottom-end',
-      });
+    const drawerEl = document.getElementById('mobile-drawer');
+    if (drawerEl) {
+      drawerEl.classList.add('translate-x-full');
+      drawerEl.setAttribute('aria-hidden', 'true');
     }
+
+    document.body.classList.remove('overflow-hidden');
+    this.menuButton()?.nativeElement.focus();
   }
 
-  private destroyUserDropdown(): void {
-    if (this.userDropdown) {
-      this.userDropdown.destroy();
-      this.userDropdown = null;
-    }
-  }
-
-  private loadUserFromStorage(): void {
-    if (!isPlatformBrowser(this.platformId)) {
-      this.rawUser.set(null);
-      return;
-    }
-
-    const stored = localStorage.getItem('user');
-    if (!stored) {
-      this.rawUser.set(null);
-      return;
-    }
-
-    try {
-      this.rawUser.set(JSON.parse(stored) as NavUser);
-    } catch {
-      this.rawUser.set(null);
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const wrapper = this.userMenuWrapper()?.nativeElement;
+    if (wrapper && !wrapper.contains(event.target as Node)) {
+      this.closeUserMenu();
     }
   }
 
   logout(): void {
-    this.destroyUserDropdown();
+    this.closeUserMenu();
+    this.isMobileUserMenuOpen.set(false);
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem('user');
     }
-    this.rawUser.set(null);
     this.authService.logout();
   }
 }
